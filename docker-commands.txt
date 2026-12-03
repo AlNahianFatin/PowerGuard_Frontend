@@ -1,0 +1,86 @@
+//volume for frontend node modules: keeps client dependencies inside container volume
+docker volume create PowerGuard-frontend-node-modules
+
+// building frontend image
+docker build -t powerguard-frontend-dev ./
+
+// running frontend container with binding volumes and monitoring (use Git Bash)
+MSYS_NO_PATHCONV=1 docker run -d --name PowerGuard-frontend --network PowerGuard-bridge --env-file ./.env -e CHOKIDAR_USEPOLLING=1 -e CHOKIDAR_INTERVAL=300 -e WATCHPACK_POLLING=true -p 3000:3000 -v "$PWD:/app" -v PowerGuard-frontend-node-modules:/app/node_modules -w /app powerguard-frontend-dev sh -lc "CI=true npm install && npm exec -- next dev --webpack -H 0.0.0.0 -p 3000"
+
+// pushing frontend image to dockerhub
+docker tag powerguard-frontend-dev:latest alnahianfatin/powerguard-frontend-dev:latest
+docker push alnahianfatin/powerguard-frontend-dev:latest
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// Dockerfile (npm)
+FROM node:22-alpine
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+
+RUN npm ci
+
+COPY . .
+
+EXPOSE 5000
+
+CMD ["sh", "-c", "npm install && npx prisma generate && npm run dev"]
+
+
+
+// Dockerfile (bun)
+FROM oven/bun:1
+
+WORKDIR /app
+
+COPY package.json bun.lock ./
+
+RUN bun install --frozen-lockfile
+
+COPY . .
+
+EXPOSE 5000
+
+CMD ["sh", "-c", "bun install && bunx prisma generate && bun run dev"]
+
+
+// Dockerfile (pnpm)
+FROM node:22-alpine
+
+WORKDIR /app
+
+RUN corepack enable && corepack prepare pnpm@10.20.0 --activate
+
+COPY package.json pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
+
+COPY . .
+
+EXPOSE 5000
+
+CMD ["sh", "-lc", "CI=true pnpm install && pnpm generate && pnpm dev"]
