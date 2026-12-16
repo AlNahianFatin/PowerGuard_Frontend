@@ -1,0 +1,87 @@
+# Explicitly sets the Docker Compose project name.
+# Prevents Compose from using the frontend repository directory name.
+name: powerguard-frontend
+
+# Defines the frontend application service.
+services:
+  # --------------------------------------------------
+  # FRONTEND APPLICATION SERVICE
+  # --------------------------------------------------
+
+  powerguard-frontend:
+    # Defines the explicit local Docker image name and tag.
+    image: powerguard-frontend:dev
+
+    # Sets a fixed frontend container name.
+    container_name: powerguard-frontend
+
+    # Builds the frontend image using the Dockerfile in the repository root.
+    build:
+      # Uses the current frontend repository directory as the build context.
+      context: ./
+
+      # Specifies the Dockerfile used to build the frontend image.
+      dockerfile: Dockerfile
+
+    # Restarts the frontend unless it has been explicitly stopped.
+    restart: unless-stopped
+
+    # Connects the frontend to the shared backend Docker network.
+    networks:
+      - PowerGuard-bridge
+
+    # Loads frontend environment variables from its Docker development file.
+    env_file:
+      - ./.env
+
+    # Configures file-change detection for the Next.js development server.
+    environment:
+      # Enables Chokidar polling for file changes inside Docker.
+      CHOKIDAR_USEPOLLING: "1"
+
+      # Checks for file changes every 300 milliseconds.
+      CHOKIDAR_INTERVAL: "300"
+
+      # Enables Watchpack polling for Next.js file-change detection.
+      WATCHPACK_POLLING: "true"
+
+    # Maps Windows host port 3000 to frontend container port 3000.
+    ports:
+      - "3000:3000"
+
+    # Sets the working directory inside the frontend container.
+    working_dir: /app
+
+    # Mounts the frontend repository into the container.
+    # Keeps Linux node_modules separate from Windows dependencies.
+    volumes:
+      - ./:/app
+      - PowerGuard-frontend-node-modules:/app/node_modules
+
+    # Installs dependencies and starts the Next.js development server.
+    # The server listens on 0.0.0.0 so it is accessible outside the container.
+    command: >
+      sh -lc "npm ci &&
+      npm run dev -- -H 0.0.0.0 -p 3000"
+
+# --------------------------------------------------
+# DOCKER NETWORK CONFIGURATION
+# --------------------------------------------------
+
+networks:
+  # Reuses the network created by the backend Compose project.
+  PowerGuard-bridge:
+    # Declares that this network already exists and must not be created here.
+    external: true
+
+    # Uses the exact network name created by the backend Compose project.
+    name: PowerGuard-bridge
+
+# --------------------------------------------------
+# DOCKER VOLUME CONFIGURATION
+# --------------------------------------------------
+
+volumes:
+  # Stores frontend Node.js dependencies separately from Windows files.
+  PowerGuard-frontend-node-modules:
+    name: PowerGuard-frontend-node-modules
