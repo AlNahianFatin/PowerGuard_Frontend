@@ -32,7 +32,7 @@ services:
 
     # Loads frontend environment variables from its Docker development file.
     env_file:
-      - ./.env
+      - ./.env.docker.dev
 
     # Configures file-change detection for the Next.js development server.
     environment:
@@ -63,6 +63,18 @@ services:
     command: >
       sh -lc "npm ci &&
       npm run dev -- -H 0.0.0.0 -p 3000"
+
+    # Checks whether Next.js is responding.
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000').then(r => process.exit(r.status < 500 ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
 
 # --------------------------------------------------
 # DOCKER NETWORK CONFIGURATION
