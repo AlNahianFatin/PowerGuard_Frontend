@@ -45,9 +45,9 @@ services:
       # Enables Watchpack polling for Next.js file-change detection.
       WATCHPACK_POLLING: "true"
 
-    # Maps Windows host port 3000 to frontend container port 3000.
-    ports:
-      - "3000:3000"
+    # # Maps Windows host port 3000 to frontend container port 3000.
+    # ports:
+    #   - "3000:3000"
 
     # Sets the working directory inside the frontend container.
     working_dir: /app
