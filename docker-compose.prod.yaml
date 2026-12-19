@@ -1,0 +1,39 @@
+# Production frontend (static export served by a tiny nginx on :3000).
+# Start the BACKEND stack first (it creates the PowerGuard-bridge network and
+# the main nginx on :8080 which proxies "/" to this container and "/api/" to the backends).
+name: powerguard-frontend
+
+services:
+  powerguard-frontend:
+    image: powerguard-frontend:prod
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+      target: runner
+      args:
+        # Baked into the static bundle at build time. The frontend calls paths
+        # like /auth/login, and the backend serves /api/v1/auth/login, so the
+        # base MUST be /api/v1 (a relative URL -> same origin as the page ->
+        # goes through the main nginx on :8080, no CORS needed).
+        NEXT_PUBLIC_API_BASE_URL: /api/v1
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID}
+    container_name: powerguard-frontend
+    restart: unless-stopped
+    networks:
+      - PowerGuard-bridge
+    # Not published on the host: only the main nginx talks to it.
+    expose:
+      - "3000"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -q --spider http://127.0.0.1:3000/ || exit 1
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+networks:
+  PowerGuard-bridge:
+    external: true
+    name: PowerGuard-bridge

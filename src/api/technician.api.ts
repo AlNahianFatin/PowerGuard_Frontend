@@ -46,30 +46,11 @@ export function approveTechnician(payload: ApproveTechnicianPayload) {
   });
 }
 
-// export function getAllPublicDoctors(params: PublicTechnicianParams) {
-//   return apiClient<ApiResponse<PublicDoctorProfile[]>>(
-//     "/doctor/public/all-doctors",
-//     {
-//       params,
-//     },
-//   );
-// }
-
 export function getPublicTechnicianProfile(technicianId: string) {
   return apiClient<ApiResponse<PublicTechnicianProfile>>(
     `/technician/public/${technicianId}`,
   );
 }
-
-// export function getTodayScheduleByDoctor(params: {
-//   doctorId?: string;
-//   page?: number;
-//   limit?: number;
-// }) {
-//   return apiClient<ApiResponse<Schedule[]>>("/schedule/todays-schedule", {
-//     params,
-//   });
-// }
 
 export function getTechnicianAnalytics() {
   return apiClient<ApiResponse<TechnicianAnalyticsResponse>>("/analytics/technician-analytics");
