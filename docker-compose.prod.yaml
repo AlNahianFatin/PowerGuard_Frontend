@@ -5,7 +5,7 @@ name: powerguard-frontend
 
 services:
   powerguard-frontend:
-    image: powerguard-frontend:prod
+    image: ${FRONTEND_IMAGE:-powerguard-frontend:prod}
     build:
       context: .
       dockerfile: Dockerfile.prod
